@@ -1462,7 +1462,7 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
                       </div>
                     </div>
 
-                    <div className="admin-form-group">
+                    <div className="admin-form-group" style={{ marginBottom: '1.5rem' }}>
                       <label className="admin-label">Invitation Copy</label>
                       <textarea
                         className="admin-textarea"
@@ -1471,20 +1471,6 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
                           setSiteContent((prev) => ({
                             ...prev,
                             contact: { ...prev.contact, invitation: e.target.value },
-                          }))
-                        }
-                      />
-                    </div>
-
-                    <div className="admin-form-group" style={{ marginBottom: '1.5rem' }}>
-                      <label className="admin-label">Backend Note</label>
-                      <input
-                        className="admin-input"
-                        value={siteContent.contact.futureIntegrationNote}
-                        onChange={(e) =>
-                          setSiteContent((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, futureIntegrationNote: e.target.value },
                           }))
                         }
                       />

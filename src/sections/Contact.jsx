@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   CheckCircle2,
-  Database,
   ExternalLink,
   Loader2,
   Mail,
@@ -240,16 +239,6 @@ export default function Contact({ contact = CONTACT_DATA, personalInfo = PERSONA
                   aria-hidden="true"
                 />
               </a>
-            </div>
-
-            <div className="contact__future-note">
-              <Database
-                size={16}
-                strokeWidth={1.85}
-                className="contact__future-icon"
-                aria-hidden="true"
-              />
-              <p>{contactInfo.futureIntegrationNote}</p>
             </div>
           </motion.div>
 

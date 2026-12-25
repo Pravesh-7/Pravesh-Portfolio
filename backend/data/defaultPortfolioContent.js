@@ -127,8 +127,6 @@ export const DEFAULT_SITE_CONTENT = {
     eyebrow: 'Get In Touch',
     invitation:
       'I am open to discussing software engineering projects, backend and full-stack roles, technical collaborations, and problem-solving ideas.',
-    futureIntegrationNote:
-      'Messages submitted here are stored securely via Express.js and Supabase PostgreSQL.',
   },
 };
 

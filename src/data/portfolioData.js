@@ -192,6 +192,4 @@ export const CONTACT_DATA = {
   eyebrow: 'Get In Touch',
   invitation:
     'I am open to discussing software engineering projects, backend and full-stack roles, technical collaborations, and problem-solving ideas.',
-  futureIntegrationNote:
-    'Frontend Demo Mode: Submissions are validated and simulated locally. Backend persistence with Node.js, Express.js, and Supabase PostgreSQL is planned for the next integration step.',
 };
