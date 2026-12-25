@@ -40,6 +40,52 @@ const FALLBACK_PORTFOLIO = {
   contact: CONTACT_DATA,
 };
 
+const PUBLIC_CACHE_KEY = 'portfolio_public_cache_v1';
+
+const readCachedPortfolio = () => {
+  if (typeof window === 'undefined') return FALLBACK_PORTFOLIO;
+  try {
+    const raw = window.localStorage.getItem(PUBLIC_CACHE_KEY);
+    if (!raw) return FALLBACK_PORTFOLIO;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.personalInfo) {
+      return {
+        personalInfo: parsed.personalInfo || PERSONAL_INFO,
+        about: parsed.about || ABOUT_DATA,
+        skills: Array.isArray(parsed.skills) ? parsed.skills : SKILL_CATEGORIES,
+        projects: Array.isArray(parsed.projects) ? parsed.projects : PROJECTS_DATA,
+        education: Array.isArray(parsed.education) ? parsed.education : EDUCATION_DATA,
+        achievements: Array.isArray(parsed.achievements)
+          ? parsed.achievements
+          : ACHIEVEMENTS_DATA,
+        contact: parsed.contact || CONTACT_DATA,
+      };
+    }
+  } catch {
+    // Ignore malformed cache entries
+  }
+  return FALLBACK_PORTFOLIO;
+};
+
+const writeCachedPortfolio = (data) => {
+  if (typeof window === 'undefined' || !data?.personalInfo) return;
+  try {
+    window.localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
+
+const normalizePortfolioData = (data) => ({
+  personalInfo: data.personalInfo || PERSONAL_INFO,
+  about: data.about || ABOUT_DATA,
+  skills: Array.isArray(data.skills) ? data.skills : SKILL_CATEGORIES,
+  projects: Array.isArray(data.projects) ? data.projects : PROJECTS_DATA,
+  education: Array.isArray(data.education) ? data.education : EDUCATION_DATA,
+  achievements: Array.isArray(data.achievements) ? data.achievements : ACHIEVEMENTS_DATA,
+  contact: data.contact || CONTACT_DATA,
+});
+
 const isAdminLocation = () => {
   if (typeof window === 'undefined') return false;
   return (
@@ -53,7 +99,7 @@ const isAdminLocation = () => {
  */
 export default function App() {
   const [activeSection, setActiveSection] = useState('home');
-  const [portfolio, setPortfolio] = useState(FALLBACK_PORTFOLIO);
+  const [portfolio, setPortfolio] = useState(readCachedPortfolio);
   const [isAdminRoute, setIsAdminRoute] = useState(isAdminLocation);
   const [adminToken, setAdminToken] = useState(getStoredAdminToken);
   const [adminUser, setAdminUser] = useState(null);
@@ -62,20 +108,12 @@ export default function App() {
     try {
       const data = await fetchPublicPortfolio();
       if (data && data.personalInfo) {
-        setPortfolio({
-          personalInfo: data.personalInfo || PERSONAL_INFO,
-          about: data.about || ABOUT_DATA,
-          skills: Array.isArray(data.skills) ? data.skills : SKILL_CATEGORIES,
-          projects: Array.isArray(data.projects) ? data.projects : PROJECTS_DATA,
-          education: Array.isArray(data.education) ? data.education : EDUCATION_DATA,
-          achievements: Array.isArray(data.achievements)
-            ? data.achievements
-            : ACHIEVEMENTS_DATA,
-          contact: data.contact || CONTACT_DATA,
-        });
+        const normalized = normalizePortfolioData(data);
+        setPortfolio(normalized);
+        writeCachedPortfolio(normalized);
       }
     } catch {
-      // Keep local fallback portfolio data if backend API is temporarily offline
+      // Keep cached/fallback portfolio data if backend API is temporarily offline
     }
   }, []);
 
@@ -84,21 +122,13 @@ export default function App() {
     fetchPublicPortfolio()
       .then((data) => {
         if (!cancelled && data && data.personalInfo) {
-          setPortfolio({
-            personalInfo: data.personalInfo || PERSONAL_INFO,
-            about: data.about || ABOUT_DATA,
-            skills: Array.isArray(data.skills) ? data.skills : SKILL_CATEGORIES,
-            projects: Array.isArray(data.projects) ? data.projects : PROJECTS_DATA,
-            education: Array.isArray(data.education) ? data.education : EDUCATION_DATA,
-            achievements: Array.isArray(data.achievements)
-              ? data.achievements
-              : ACHIEVEMENTS_DATA,
-            contact: data.contact || CONTACT_DATA,
-          });
+          const normalized = normalizePortfolioData(data);
+          setPortfolio(normalized);
+          writeCachedPortfolio(normalized);
         }
       })
       .catch(() => {
-        // Keep local fallback portfolio data if backend API is temporarily offline
+        // Keep cached/fallback portfolio data if backend API is temporarily offline
       });
     return () => {
       cancelled = true;

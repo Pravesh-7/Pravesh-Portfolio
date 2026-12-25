@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { optimizeImageUrl } from '../utils/imageUrl';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, Info, X } from 'lucide-react';
 import { GithubIcon } from '../assets/icons/TechIcons';
@@ -23,9 +24,8 @@ export default function ProjectCard({ project, index }) {
 
   return (
     <motion.article
-      className={`project-showcase ${
-        isReversed ? 'project-showcase--reversed' : ''
-      }`}
+      className={`project-showcase ${isReversed ? 'project-showcase--reversed' : ''
+        }`}
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.16 }}
@@ -39,10 +39,11 @@ export default function ProjectCard({ project, index }) {
         <div className="project-showcase__media-layer" aria-hidden="true" />
         <div className="project-showcase__media">
           <img
-            src={project.image}
+            src={optimizeImageUrl(project.image, 1200)}
             alt={project.imageAlt}
             className="project-showcase__image"
             loading="lazy"
+            decoding="async"
           />
         </div>
       </div>

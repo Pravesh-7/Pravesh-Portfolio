@@ -47,13 +47,17 @@ export function uploadBufferToCloudinary(buffer, options = {}) {
   const client = requireCloudinary();
 
   return new Promise((resolve, reject) => {
+    const uploadOptions = {
+      folder: options.folder || 'portfolio/assets',
+      resource_type: options.resourceType || 'auto',
+      use_filename: true,
+      unique_filename: true,
+      ...(options.publicId ? { public_id: options.publicId } : {}),
+      ...(options.transformation ? { transformation: options.transformation } : {}),
+    };
+
     const uploadStream = client.uploader.upload_stream(
-      {
-        folder: options.folder || 'portfolio/assets',
-        resource_type: options.resourceType || 'auto',
-        use_filename: true,
-        unique_filename: true,
-      },
+      uploadOptions,
       (error, result) => {
         if (error) {
           return reject(

@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Download, MapPin } from 'lucide-react';
 import { EmailIcon, GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
 import { PERSONAL_INFO } from '../data/portfolioData';
+import { optimizeImageUrl } from '../utils/imageUrl';
 import Button from '../components/Button';
 import '../styles/hero.css';
 
@@ -147,9 +148,12 @@ export default function Hero({ onNavigate, personalInfo = PERSONAL_INFO }) {
             <div className="hero__profile-card">
               <div className="hero__profile-image-wrap">
                 <img
-                  src={info.profileImage}
+                  src={optimizeImageUrl(info.profileImage, 760)}
                   alt={`Portrait of ${info.name}`}
                   className="hero__profile-image"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                 />
               </div>
 

@@ -14,8 +14,10 @@ export const uploadAsset = async ({ file, kind = 'general' }) => {
   }
 
   const isPdf = file.mimetype === 'application/pdf';
+  const isSvg = file.mimetype === 'image/svg+xml';
   const resourceType = isPdf ? 'raw' : 'image';
   const folder = FOLDER_BY_KIND[kind] || FOLDER_BY_KIND.general;
+  const maxWidth = kind === 'profile' ? 900 : 1600;
 
   const baseName = (file.originalname || 'asset')
     .replace(/\.[^/.]+$/, '')
@@ -26,10 +28,28 @@ export const uploadAsset = async ({ file, kind = 'general' }) => {
     folder,
     resourceType,
     publicId: isPdf ? `${baseName || 'resume'}-${Date.now()}.pdf` : undefined,
+    transformation:
+      !isPdf && !isSvg
+        ? [{ width: maxWidth, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' }]
+        : undefined,
   });
 
+  let optimizedUrl = result.secure_url;
+  if (
+    !isPdf &&
+    !isSvg &&
+    optimizedUrl &&
+    optimizedUrl.includes('/image/upload/') &&
+    !optimizedUrl.includes('/f_auto')
+  ) {
+    optimizedUrl = optimizedUrl.replace(
+      '/image/upload/',
+      `/image/upload/f_auto,q_auto:good,c_limit,w_${maxWidth}/`
+    );
+  }
+
   return {
-    url: result.secure_url,
+    url: optimizedUrl,
     publicId: result.public_id,
     resourceType: result.resource_type,
     format: result.format || (isPdf ? 'pdf' : undefined),
