@@ -16,7 +16,7 @@ const FOOTER_QUICK_LINKS = [
 /**
  * Editorial dark footer with identity statement, quick links, social links, and back-to-top control.
  */
-export default function Footer({ onNavigate, onOpenAdmin, personalInfo = PERSONAL_INFO }) {
+export default function Footer({ onNavigate, personalInfo = PERSONAL_INFO }) {
   const info = personalInfo || PERSONAL_INFO;
   const socials = info.socials || PERSONAL_INFO.socials;
   const emailAddress = info.emailPlaceholder || PERSONAL_INFO.emailPlaceholder;
@@ -110,18 +110,6 @@ export default function Footer({ onNavigate, onOpenAdmin, personalInfo = PERSONA
             <p className="footer__credit">
               Designed and developed by {info.name}.
             </p>
-            <a
-              href="/admin"
-              className="footer__nav-link"
-              onClick={(event) => {
-                if (onOpenAdmin) {
-                  event.preventDefault();
-                  onOpenAdmin();
-                }
-              }}
-            >
-              Admin
-            </a>
             <button
               type="button"
               className="footer__back-to-top"

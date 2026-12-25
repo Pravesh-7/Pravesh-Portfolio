@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Lock, Menu, X, ChevronRight } from 'lucide-react';
+import { Download, Menu, X, ChevronRight } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolioData';
 import Button from './Button';
 import '../styles/navbar.css';
@@ -8,14 +8,7 @@ import '../styles/navbar.css';
 /**
  * Sticky responsive navigation bar with active section tracking and mobile drawer.
  */
-export default function Navbar({
-  activeSection,
-  onNavigate,
-  personalInfo = PERSONAL_INFO,
-  isAdminMode = false,
-  isAdminAuthenticated = false,
-  onToggleAdmin,
-}) {
+export default function Navbar({ activeSection, onNavigate, personalInfo = PERSONAL_INFO }) {
   const info = personalInfo || PERSONAL_INFO;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -109,18 +102,6 @@ export default function Navbar({
         </nav>
 
         <div className="navbar__actions">
-          {isAdminAuthenticated && onToggleAdmin && (
-            <button
-              type="button"
-              className="navbar__admin-pill"
-              onClick={onToggleAdmin}
-              aria-label={isAdminMode ? 'Return to public portfolio' : 'Open Admin Studio'}
-            >
-              <Lock size={13} aria-hidden="true" />
-              <span>{isAdminMode ? 'Live Site' : 'Admin Studio'}</span>
-            </button>
-          )}
-
           <Button
             href={info.resumeUrl}
             download={info.resumeFileName}
@@ -196,21 +177,6 @@ export default function Navbar({
               <Download size={16} aria-hidden="true" />
               <span>Download Resume</span>
             </Button>
-
-            {isAdminAuthenticated && onToggleAdmin && (
-              <button
-                type="button"
-                className="navbar__admin-pill"
-                style={{ marginTop: '0.75rem', width: '100%', justifyContent: 'center' }}
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  onToggleAdmin();
-                }}
-              >
-                <Lock size={14} aria-hidden="true" />
-                <span>{isAdminMode ? 'View Live Portfolio' : 'Open Admin Studio'}</span>
-              </button>
-            )}
           </motion.div>
         )}
       </AnimatePresence>

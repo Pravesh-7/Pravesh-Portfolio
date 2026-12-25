@@ -2,10 +2,7 @@ import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 import { AppError } from '../middleware/errorHandler.js';
 
-const CAPTCHA_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CAPTCHA_LENGTH = 6;
-const CAPTCHA_TTL_MS = 5 * 60 * 1000;
-
+const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 
@@ -40,141 +37,109 @@ const safeTimingCompare = (a, b) => {
   return crypto.timingSafeEqual(bufA, bufB);
 };
 
-const buildCaptchaSvg = (code) => {
-  const width = 220;
-  const height = 64;
-  const noiseLines = [];
-
-  for (let i = 0; i < 6; i += 1) {
-    const x1 = crypto.randomInt(0, width);
-    const y1 = crypto.randomInt(0, height);
-    const x2 = crypto.randomInt(0, width);
-    const y2 = crypto.randomInt(0, height);
-    const opacity = (0.22 + crypto.randomInt(0, 20) / 100).toFixed(2);
-    noiseLines.push(
-      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#A5C8D6" stroke-opacity="${opacity}" stroke-width="1.3" />`
-    );
-  }
-
-  const noiseArcs = [];
-  for (let i = 0; i < 3; i += 1) {
-    const startY = crypto.randomInt(12, height - 12);
-    const ctrlX = crypto.randomInt(50, width - 50);
-    const ctrlY = crypto.randomInt(4, height - 4);
-    const endY = crypto.randomInt(12, height - 12);
-    noiseArcs.push(
-      `<path d="M 8 ${startY} Q ${ctrlX} ${ctrlY} ${width - 8} ${endY}" fill="none" stroke="#3F4E4F" stroke-opacity="0.7" stroke-width="1.6" />`
-    );
-  }
-
-  const dots = [];
-  for (let i = 0; i < 24; i += 1) {
-    const cx = crypto.randomInt(6, width - 6);
-    const cy = crypto.randomInt(6, height - 6);
-    dots.push(`<circle cx="${cx}" cy="${cy}" r="1.15" fill="#D9E4E0" fill-opacity="0.35" />`);
-  }
-
-  const chars = code.split('').map((char, index) => {
-    const x = 24 + index * 31 + crypto.randomInt(-3, 4);
-    const y = 41 + crypto.randomInt(-5, 6);
-    const rotate = crypto.randomInt(-18, 19);
-    const fill = index % 2 === 0 ? '#F0F4F8' : '#A5C8D6';
-    return `<text x="${x}" y="${y}" fill="${fill}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="27" font-weight="700" transform="rotate(${rotate} ${x} ${y})">${char}</text>`;
-  });
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Security challenge">
-    <defs>
-      <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#141D26" />
-        <stop offset="100%" stop-color="#1F2E3D" />
-      </linearGradient>
-    </defs>
-    <rect width="${width}" height="${height}" rx="8" fill="url(#bg)" />
-    ${noiseLines.join('')}
-    ${noiseArcs.join('')}
-    ${dots.join('')}
-    ${chars.join('')}
-  </svg>`;
-
-  return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
-};
-
-export const createCaptchaChallenge = ({ ip = '' } = {}) => {
+export const createAdditionChallenge = ({ ip = '' } = {}) => {
   cleanupExpiredState();
 
-  let code = '';
-  for (let i = 0; i < CAPTCHA_LENGTH; i += 1) {
-    code += CAPTCHA_ALPHABET[crypto.randomInt(0, CAPTCHA_ALPHABET.length)];
-  }
+  const left = crypto.randomInt(11, 50);
+  const right = crypto.randomInt(11, 50);
+  const sum = String(left + right);
 
   const nonce = crypto.randomBytes(16).toString('hex');
-  const expiresAt = Date.now() + CAPTCHA_TTL_MS;
+  const expiresAt = Date.now() + CHALLENGE_TTL_MS;
   const payload = {
     n: nonce,
     exp: expiresAt,
     ip: sha256Hex(ip || 'unknown').slice(0, 16),
-    h: sha256Hex(`${code}:${nonce}`),
+    h: sha256Hex(`${sum}:${nonce}`),
   };
 
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const sig = signPayload(encoded);
 
   return {
-    captchaToken: `${encoded}.${sig}`,
-    imageDataUri: buildCaptchaSvg(code),
-    expiresInSeconds: Math.round(CAPTCHA_TTL_MS / 1000),
+    challengeToken: `${encoded}.${sig}`,
+    question: `${left} + ${right} = ?`,
+    expiresInSeconds: Math.round(CHALLENGE_TTL_MS / 1000),
   };
 };
 
-export const verifyCaptchaChallenge = ({ captchaToken, captchaAnswer, ip = '' }) => {
+export const verifyAdditionChallenge = ({ challengeToken, additionAnswer, ip = '' }) => {
   cleanupExpiredState();
 
-  if (!captchaToken || !captchaAnswer) {
-    throw new AppError('Please complete the security CAPTCHA verification.', 400, 'CAPTCHA_REQUIRED');
+  if (!challengeToken || additionAnswer === undefined || String(additionAnswer).trim() === '') {
+    throw new AppError(
+      'Please solve the addition security check before signing in.',
+      400,
+      'CHALLENGE_REQUIRED'
+    );
   }
 
-  const parts = String(captchaToken).split('.');
+  const parts = String(challengeToken).split('.');
   if (parts.length !== 2) {
-    throw new AppError('Invalid CAPTCHA challenge token. Please refresh and try again.', 400, 'INVALID_CAPTCHA');
+    throw new AppError(
+      'Invalid verification challenge token. Please generate a new sum.',
+      400,
+      'INVALID_CHALLENGE'
+    );
   }
 
   const [encoded, providedSig] = parts;
   const expectedSig = signPayload(encoded);
   if (!safeTimingCompare(providedSig, expectedSig)) {
-    throw new AppError('CAPTCHA signature verification failed. Please refresh the challenge.', 400, 'INVALID_CAPTCHA');
+    throw new AppError(
+      'Verification signature failed. Please refresh the addition check.',
+      400,
+      'INVALID_CHALLENGE'
+    );
   }
 
   let payload;
   try {
     payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
   } catch {
-    throw new AppError('Malformed CAPTCHA token. Please refresh the challenge.', 400, 'INVALID_CAPTCHA');
+    throw new AppError('Malformed verification token. Please refresh.', 400, 'INVALID_CHALLENGE');
   }
 
   if (!payload?.n || !payload?.exp || !payload?.h) {
-    throw new AppError('Invalid CAPTCHA challenge payload.', 400, 'INVALID_CAPTCHA');
+    throw new AppError('Invalid verification challenge payload.', 400, 'INVALID_CHALLENGE');
   }
 
   if (Date.now() > payload.exp) {
-    throw new AppError('CAPTCHA challenge expired. Please refresh and solve the new code.', 400, 'CAPTCHA_EXPIRED');
+    throw new AppError(
+      'Addition challenge expired. Please solve the new problem.',
+      400,
+      'CHALLENGE_EXPIRED'
+    );
   }
 
   if (usedNonces.has(payload.n)) {
-    throw new AppError('This CAPTCHA has already been used. Please solve a fresh challenge.', 400, 'CAPTCHA_REUSED');
+    throw new AppError(
+      'This verification problem was already used. Please solve the new problem.',
+      400,
+      'CHALLENGE_REUSED'
+    );
   }
 
-  // Consume nonce immediately on attempt to prevent replay/brute-force reuse
+  // Consume single-use nonce immediately on attempt to block replay attacks
   usedNonces.set(payload.n, payload.exp);
 
   const expectedIpSlice = sha256Hex(ip || 'unknown').slice(0, 16);
   if (!safeTimingCompare(payload.ip || '', expectedIpSlice)) {
-    throw new AppError('CAPTCHA session mismatch. Please refresh and try again.', 400, 'CAPTCHA_IP_MISMATCH');
+    throw new AppError(
+      'Verification session mismatch. Please refresh and try again.',
+      400,
+      'CHALLENGE_IP_MISMATCH'
+    );
   }
 
-  const normalizedAnswer = String(captchaAnswer).trim().toUpperCase().replace(/\s+/g, '');
+  const normalizedAnswer = String(additionAnswer).trim();
   const candidateHash = sha256Hex(`${normalizedAnswer}:${payload.n}`);
   if (!safeTimingCompare(candidateHash, payload.h)) {
-    throw new AppError('Incorrect CAPTCHA characters. Please try the new challenge.', 400, 'CAPTCHA_INCORRECT');
+    throw new AppError(
+      'Incorrect addition answer. Please try the new problem.',
+      400,
+      'CHALLENGE_INCORRECT'
+    );
   }
 };
 

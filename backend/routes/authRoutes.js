@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
-import { getCaptcha, login, me } from '../controllers/authController.js';
+import { getChallenge, login, me } from '../controllers/authController.js';
 import { requireAdmin } from '../middleware/authMiddleware.js';
 import { asyncHandler, validateRequest } from '../middleware/validateRequest.js';
 
@@ -21,7 +21,7 @@ const authLimiter = rateLimit({
   },
 });
 
-const captchaLimiter = rateLimit({
+const challengeLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
   max: 60,
   standardHeaders: true,
@@ -29,8 +29,8 @@ const captchaLimiter = rateLimit({
   message: {
     success: false,
     error: {
-      code: 'TOO_MANY_CAPTCHA_REQUESTS',
-      message: 'Too many CAPTCHA requests. Please wait a minute and retry.',
+      code: 'TOO_MANY_CHALLENGE_REQUESTS',
+      message: 'Too many verification requests. Please wait a minute and retry.',
     },
   },
 });
@@ -38,12 +38,12 @@ const captchaLimiter = rateLimit({
 const loginSchema = z.object({
   email: z.string().trim().email('Please provide a valid email address.'),
   password: z.string().min(6, 'Password must be at least 6 characters.'),
-  captchaToken: z.string().min(10, 'Security CAPTCHA token is required.'),
-  captchaAnswer: z.string().trim().min(1, 'Please enter the CAPTCHA characters shown.'),
+  challengeToken: z.string().min(10, 'Security verification token is required.'),
+  additionAnswer: z.string().trim().min(1, 'Please enter the sum of the two numbers.'),
   website: z.string().optional().default(''),
 });
 
-router.get('/captcha', captchaLimiter, asyncHandler(getCaptcha));
+router.get('/challenge', challengeLimiter, asyncHandler(getChallenge));
 
 router.post(
   '/login',

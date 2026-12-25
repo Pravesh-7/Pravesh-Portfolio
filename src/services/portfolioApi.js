@@ -86,21 +86,21 @@ export const submitContactMessage = async ({ name, email, subject, message }) =>
   return payload;
 };
 
-export const fetchAuthCaptcha = async () => {
-  const payload = await requestJson('/auth/captcha', { method: 'GET' });
+export const fetchAdditionChallenge = async () => {
+  const payload = await requestJson('/auth/challenge', { method: 'GET' });
   return payload.data;
 };
 
 export const loginAdminAccount = async ({
   email,
   password,
-  captchaToken,
-  captchaAnswer,
+  challengeToken,
+  additionAnswer,
   website = '',
 }) => {
   const payload = await requestJson('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password, captchaToken, captchaAnswer, website }),
+    body: JSON.stringify({ email, password, challengeToken, additionAnswer, website }),
   });
   return payload.data;
 };

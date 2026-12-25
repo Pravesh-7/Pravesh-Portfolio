@@ -45,20 +45,28 @@
   pointer-events: none;
 }
 
-.admin-captcha-box {
+.admin-addition-box {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.65rem;
   margin-bottom: 0.6rem;
 }
 
-.admin-captcha-image {
-  height: 60px;
-  width: 210px;
+.admin-addition-question {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.68rem 0.95rem;
   border-radius: 8px;
   border: 1px solid rgba(165, 200, 214, 0.28);
-  background: #141d26;
-  object-fit: cover;
+  background: rgba(20, 29, 38, 0.88);
+  color: #F0F4F8;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   user-select: none;
 }
 

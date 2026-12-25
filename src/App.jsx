@@ -231,9 +231,6 @@ export default function App() {
         activeSection={isAdminRoute ? '' : activeSection}
         onNavigate={navigateToSection}
         personalInfo={portfolio.personalInfo}
-        isAdminMode={isAdminRoute}
-        isAdminAuthenticated={Boolean(adminToken)}
-        onToggleAdmin={() => navigateRoute(isAdminRoute ? '/' : '/admin')}
       />
 
       <main id="main-content" className="site-main">
@@ -270,7 +267,6 @@ export default function App() {
 
       <Footer
         onNavigate={navigateToSection}
-        onOpenAdmin={() => navigateRoute('/admin')}
         personalInfo={portfolio.personalInfo}
       />
     </MotionConfig>

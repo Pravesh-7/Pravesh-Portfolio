@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Calculator,
   Eye,
   EyeOff,
   Loader2,
@@ -10,7 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
-  fetchAuthCaptcha,
+  fetchAdditionChallenge,
   loginAdminAccount,
   setStoredAdminToken,
 } from '../services/portfolioApi';
@@ -21,41 +22,41 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const [captchaToken, setCaptchaToken] = useState('');
-  const [captchaImage, setCaptchaImage] = useState('');
-  const [captchaAnswer, setCaptchaAnswer] = useState('');
-  const [captchaLoading, setCaptchaLoading] = useState(false);
+  const [challengeToken, setChallengeToken] = useState('');
+  const [challengeQuestion, setChallengeQuestion] = useState('');
+  const [additionAnswer, setAdditionAnswer] = useState('');
+  const [challengeLoading, setChallengeLoading] = useState(false);
   const [honeypot, setHoneypot] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const refreshCaptcha = useCallback(async () => {
-    setCaptchaLoading(true);
+  const refreshChallenge = useCallback(async () => {
+    setChallengeLoading(true);
     try {
-      const challenge = await fetchAuthCaptcha();
-      setCaptchaToken(challenge.captchaToken);
-      setCaptchaImage(challenge.imageDataUri);
-      setCaptchaAnswer('');
+      const challenge = await fetchAdditionChallenge();
+      setChallengeToken(challenge.challengeToken);
+      setChallengeQuestion(challenge.question);
+      setAdditionAnswer('');
     } catch {
-      setError('Unable to load security CAPTCHA from backend. Please ensure backend is running.');
+      setError('Unable to load security verification from backend. Please ensure backend is running.');
     } finally {
-      setCaptchaLoading(false);
+      setChallengeLoading(false);
     }
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    fetchAuthCaptcha()
+    fetchAdditionChallenge()
       .then((challenge) => {
         if (!cancelled) {
-          setCaptchaToken(challenge.captchaToken);
-          setCaptchaImage(challenge.imageDataUri);
+          setChallengeToken(challenge.challengeToken);
+          setChallengeQuestion(challenge.question);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError('Unable to load security CAPTCHA from backend. Please verify backend API.');
+          setError('Unable to load security verification from backend. Please verify backend API.');
         }
       });
 
@@ -73,8 +74,8 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
       return;
     }
 
-    if (!captchaToken || !captchaAnswer.trim()) {
-      setError('Please enter the 6-character security CAPTCHA code.');
+    if (!challengeToken || !additionAnswer.trim()) {
+      setError('Please enter the correct sum for the addition security check.');
       return;
     }
 
@@ -83,17 +84,17 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
       const session = await loginAdminAccount({
         email: email.trim(),
         password,
-        captchaToken,
-        captchaAnswer: captchaAnswer.trim(),
+        challengeToken,
+        additionAnswer: additionAnswer.trim(),
         website: honeypot,
       });
       setStoredAdminToken(session.accessToken, session.expiresAt);
       onLoginSuccess(session);
     } catch (err) {
       setError(
-        err?.message || 'Unable to sign in. Please check your password and CAPTCHA code.'
+        err?.message || 'Unable to sign in. Please verify your password and addition answer.'
       );
-      await refreshCaptcha();
+      await refreshChallenge();
     } finally {
       setLoading(false);
     }
@@ -112,8 +113,8 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
             Admin Portal Sign In
           </h1>
           <p className="admin-login-subtitle">
-            Protected by Supabase Auth, server-verified visual CAPTCHA, single-use challenge tokens,
-            and brute-force lockout.
+            Secured with Supabase Auth, server-verified addition challenge, single-use signed
+            tokens, and brute-force lockout protection.
           </p>
 
           {error && (
@@ -178,54 +179,45 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
             </div>
 
             <div className="admin-form-group">
-              <label htmlFor="admin-captcha-input" className="admin-label">
-                Security Verification (CAPTCHA)
+              <label htmlFor="admin-addition-input" className="admin-label">
+                Security Check (Addition)
               </label>
-              <div className="admin-captcha-box">
-                {captchaImage ? (
-                  <img
-                    src={captchaImage}
-                    alt="Visual security CAPTCHA characters"
-                    className="admin-captcha-image"
-                  />
-                ) : (
-                  <div
-                    className="admin-captcha-image"
-                    style={{ display: 'grid', placeItems: 'center', fontSize: '0.78rem' }}
-                  >
-                    Loading CAPTCHA...
-                  </div>
-                )}
+              <div className="admin-addition-box">
+                <div className="admin-addition-question">
+                  <Calculator size={16} style={{ color: '#A5C8D6', flexShrink: 0 }} aria-hidden="true" />
+                  <span>{challengeQuestion || 'Loading problem...'}</span>
+                </div>
 
                 <button
                   type="button"
                   className="admin-btn admin-btn--secondary admin-btn--sm"
-                  onClick={refreshCaptcha}
-                  disabled={captchaLoading}
-                  aria-label="Refresh security CAPTCHA"
+                  onClick={refreshChallenge}
+                  disabled={challengeLoading}
+                  aria-label="Generate new addition problem"
                 >
-                  <RefreshCw size={15} className={captchaLoading ? 'animate-spin' : ''} />
-                  <span>New Code</span>
+                  <RefreshCw size={15} className={challengeLoading ? 'animate-spin' : ''} />
+                  <span>New Sum</span>
                 </button>
               </div>
 
               <input
-                id="admin-captcha-input"
+                id="admin-addition-input"
                 type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 autoComplete="off"
-                spellCheck={false}
-                maxLength={8}
-                placeholder="Type the 6 characters shown above"
+                maxLength={4}
+                placeholder="Enter the sum"
                 className="admin-input"
-                value={captchaAnswer}
-                onChange={(e) => setCaptchaAnswer(e.target.value.toUpperCase())}
+                value={additionAnswer}
+                onChange={(e) => setAdditionAnswer(e.target.value.replace(/[^0-9]/g, ''))}
                 required
               />
             </div>
 
             <button
               type="submit"
-              disabled={loading || !captchaToken}
+              disabled={loading || !challengeToken}
               className="admin-btn admin-btn--primary admin-btn--full"
             >
               {loading ? (
@@ -241,7 +233,7 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
 
           <div className="admin-security-note">
             <ShieldCheck size={15} style={{ color: '#A5C8D6', flexShrink: 0 }} />
-            <span>Session automatically expires when this browser tab closes.</span>
+            <span>Session automatically clears when this browser tab closes.</span>
           </div>
 
           <a

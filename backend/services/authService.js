@@ -4,17 +4,17 @@ import {
   assertNotLockedOut,
   clearFailedLoginAttempts,
   recordFailedLoginAttempt,
-  verifyCaptchaChallenge,
+  verifyAdditionChallenge,
 } from './securityService.js';
 
-export const loginAdmin = async ({ email, password, captchaToken, captchaAnswer, website, ip }) => {
+export const loginAdmin = async ({ email, password, challengeToken, additionAnswer, website, ip }) => {
   if (website && String(website).trim().length > 0) {
     throw new AppError('Automated request rejected.', 400, 'BOT_DETECTED');
   }
 
   const normalizedEmail = email.trim().toLowerCase();
   assertNotLockedOut({ ip, email: normalizedEmail });
-  verifyCaptchaChallenge({ captchaToken, captchaAnswer, ip });
+  verifyAdditionChallenge({ challengeToken, additionAnswer, ip });
 
   const authClient = getSupabaseAuthClient();
   const serviceClient = requireSupabaseClient();
