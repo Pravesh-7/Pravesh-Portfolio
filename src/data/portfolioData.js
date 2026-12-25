@@ -23,9 +23,8 @@ export const PERSONAL_INFO = {
   location: 'JECRC University, Jaipur',
   resumeUrl: '/resume.pdf',
   resumeFileName: 'Pravesh_Yadav_Resume.pdf',
-  // Replace with your actual contact email before deploying
-  emailPlaceholder: 'pravesh.yadav.placeholder@example.com',
-  emailIsPlaceholder: true,
+  emailPlaceholder: 'pravesh.official77@gmail.com',
+  emailIsPlaceholder: false,
   // Replace with a real photo path (e.g. '/images/profile.jpg') when available
   profileImage: '/images/profile-placeholder.svg',
   profileImageIsPlaceholder: true,

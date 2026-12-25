@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
-  AtSign,
   CheckCircle2,
   Database,
   ExternalLink,
@@ -10,7 +9,7 @@ import {
   Mail,
   Send,
 } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
+import { EmailIcon, GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
 import { CONTACT_DATA, PERSONAL_INFO } from '../data/portfolioData';
 import { submitContactMessage } from '../services/portfolioApi';
 import SectionHeading from '../components/SectionHeading';
@@ -63,6 +62,7 @@ export default function Contact({ contact = CONTACT_DATA, personalInfo = PERSONA
   const contactInfo = contact || CONTACT_DATA;
   const info = personalInfo || PERSONAL_INFO;
   const socials = info.socials || PERSONAL_INFO.socials;
+  const emailAddress = info.emailPlaceholder || PERSONAL_INFO.emailPlaceholder;
 
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
@@ -214,9 +214,13 @@ export default function Contact({ contact = CONTACT_DATA, personalInfo = PERSONA
                 />
               </a>
 
-              <div className="contact__channel">
+              <a
+                href={`mailto:${emailAddress}`}
+                className="contact__channel contact__channel--interactive"
+                aria-label={`Send email to ${emailAddress}`}
+              >
                 <span className="contact__channel-icon" aria-hidden="true">
-                  <AtSign size={17} strokeWidth={1.85} />
+                  <EmailIcon size={17} />
                 </span>
                 <div className="contact__channel-meta">
                   <span className="contact__channel-label">
@@ -227,11 +231,15 @@ export default function Contact({ contact = CONTACT_DATA, personalInfo = PERSONA
                       </span>
                     )}
                   </span>
-                  <p className="contact__channel-value">
-                    {info.emailPlaceholder}
-                  </p>
+                  <p className="contact__channel-value">{emailAddress}</p>
                 </div>
-              </div>
+                <ExternalLink
+                  size={15}
+                  strokeWidth={1.85}
+                  className="contact__channel-arrow"
+                  aria-hidden="true"
+                />
+              </a>
             </div>
 
             <div className="contact__future-note">

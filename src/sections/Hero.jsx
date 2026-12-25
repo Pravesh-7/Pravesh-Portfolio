@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Download, MapPin } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
+import { EmailIcon, GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import Button from '../components/Button';
 import '../styles/hero.css';
@@ -31,6 +31,7 @@ const fadeItem = {
 export default function Hero({ onNavigate, personalInfo = PERSONAL_INFO }) {
   const info = personalInfo || PERSONAL_INFO;
   const socials = info.socials || PERSONAL_INFO.socials;
+  const emailAddress = info.emailPlaceholder || PERSONAL_INFO.emailPlaceholder;
   const handleProjectsClick = (event) => {
     event.preventDefault();
     if (onNavigate) {
@@ -119,6 +120,17 @@ export default function Hero({ onNavigate, personalInfo = PERSONAL_INFO }) {
             >
               <LinkedinIcon size={16} />
               <span>LinkedIn</span>
+            </a>
+            <span className="hero__social-sep" aria-hidden="true">
+              /
+            </span>
+            <a
+              href={`mailto:${emailAddress}`}
+              className="hero__social-link"
+              aria-label={`Email ${info.name} at ${emailAddress}`}
+            >
+              <EmailIcon size={16} />
+              <span>Email</span>
             </a>
           </motion.div>
         </motion.div>

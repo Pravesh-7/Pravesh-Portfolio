@@ -1,5 +1,5 @@
-import { ArrowUp, Mail } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
+import { ArrowUp } from 'lucide-react';
+import { EmailIcon, GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import '../styles/footer.css';
 
@@ -19,6 +19,7 @@ const FOOTER_QUICK_LINKS = [
 export default function Footer({ onNavigate, onOpenAdmin, personalInfo = PERSONAL_INFO }) {
   const info = personalInfo || PERSONAL_INFO;
   const socials = info.socials || PERSONAL_INFO.socials;
+  const emailAddress = info.emailPlaceholder || PERSONAL_INFO.emailPlaceholder;
 
   const handleBackToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -87,12 +88,12 @@ export default function Footer({ onNavigate, onOpenAdmin, personalInfo = PERSONA
                   <span>LinkedIn</span>
                 </a>
                 <a
-                  href="#contact"
+                  href={`mailto:${emailAddress}`}
                   className="footer__social"
-                  aria-label="Contact section email form"
-                  onClick={(e) => handleNavClick(e, 'contact')}
+                  aria-label={`Send email to ${emailAddress}`}
+                  title={emailAddress}
                 >
-                  <Mail size={17} strokeWidth={1.85} aria-hidden="true" />
+                  <EmailIcon size={17} />
                   <span>Email</span>
                 </a>
               </div>
