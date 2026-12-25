@@ -44,8 +44,8 @@ const apiLimiter = rateLimit({
   },
 });
 
-app.use(express.json({ limit: '100kb' }));
-app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+app.use(express.json({ limit: '512kb' }));
+app.use(express.urlencoded({ extended: true, limit: '512kb' }));
 
 app.get('/', (_req, res) => {
   res.status(200).json({

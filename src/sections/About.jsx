@@ -7,7 +7,8 @@ import '../styles/about.css';
 /**
  * Dark split-layout About section with bold typographic lead and hairline-divided specifications.
  */
-export default function About() {
+export default function About({ about = ABOUT_DATA }) {
+  const data = about || ABOUT_DATA;
   return (
     <section
       id="about"
@@ -17,8 +18,8 @@ export default function About() {
       <div className="container">
         <SectionHeading
           id="about-heading"
-          eyebrow={ABOUT_DATA.eyebrow}
-          title={ABOUT_DATA.heading}
+          eyebrow={data.eyebrow}
+          title={data.heading}
           icon={UserRound}
         />
 
@@ -30,8 +31,8 @@ export default function About() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="about__lead">{ABOUT_DATA.leadStatement}</p>
-            {ABOUT_DATA.paragraphs.map((paragraph, index) => (
+            <p className="about__lead">{data.leadStatement}</p>
+            {(data.paragraphs || []).map((paragraph, index) => (
               <p key={index} className="about__paragraph">
                 {paragraph}
               </p>
@@ -46,8 +47,8 @@ export default function About() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.48, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           >
-            {ABOUT_DATA.highlights.map((item) => (
-              <div key={item.id} className="about__spec-row">
+            {(data.highlights || []).map((item, idx) => (
+              <div key={item.id || idx} className="about__spec-row">
                 <dt className="about__spec-label">{item.label}</dt>
                 <dd className="about__spec-value">{item.value}</dd>
               </div>

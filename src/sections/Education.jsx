@@ -7,7 +7,9 @@ import '../styles/education.css';
 /**
  * Education section using a modern dark vertical timeline.
  */
-export default function Education() {
+export default function Education({ education = EDUCATION_DATA }) {
+  const list = Array.isArray(education) ? education : EDUCATION_DATA;
+
   return (
     <section
       id="education"
@@ -26,9 +28,9 @@ export default function Education() {
         <div className="education__timeline">
           <div className="education__line" aria-hidden="true" />
 
-          {EDUCATION_DATA.map((item, index) => (
+          {list.map((item, index) => (
             <motion.article
-              key={item.id}
+              key={item.id || item.institution || index}
               className="education__entry"
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}

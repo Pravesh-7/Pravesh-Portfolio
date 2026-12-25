@@ -28,7 +28,9 @@ const fadeItem = {
 /**
  * Dark immersive hero section with atmospheric purple/blue/teal backdrop and layered developer composition.
  */
-export default function Hero({ onNavigate }) {
+export default function Hero({ onNavigate, personalInfo = PERSONAL_INFO }) {
+  const info = personalInfo || PERSONAL_INFO;
+  const socials = info.socials || PERSONAL_INFO.socials;
   const handleProjectsClick = (event) => {
     event.preventDefault();
     if (onNavigate) {
@@ -56,20 +58,20 @@ export default function Hero({ onNavigate }) {
         >
           <motion.div variants={fadeItem} className="hero__role-pill">
             <span className="hero__role-bar" aria-hidden="true" />
-            <span>{PERSONAL_INFO.roleTitle}</span>
+            <span>{info.roleTitle}</span>
           </motion.div>
 
           <motion.h1 id="hero-heading" variants={fadeItem} className="hero__title">
             Hi, I&apos;m{' '}
-            <span className="hero__title-accent">{PERSONAL_INFO.name}</span>.
+            <span className="hero__title-accent">{info.name}</span>.
           </motion.h1>
 
           <motion.p variants={fadeItem} className="hero__subtitle">
-            {PERSONAL_INFO.roleSubtitle}
+            {info.roleSubtitle}
           </motion.p>
 
           <motion.p variants={fadeItem} className="hero__intro">
-            {PERSONAL_INFO.heroIntroduction}
+            {info.heroIntroduction}
           </motion.p>
 
           <motion.div variants={fadeItem} className="hero__cta-group">
@@ -84,8 +86,8 @@ export default function Hero({ onNavigate }) {
             </Button>
 
             <Button
-              href={PERSONAL_INFO.resumeUrl}
-              download={PERSONAL_INFO.resumeFileName}
+              href={info.resumeUrl}
+              download={info.resumeFileName}
               variant="secondary"
               ariaLabel="Download Resume PDF"
             >
@@ -96,7 +98,7 @@ export default function Hero({ onNavigate }) {
 
           <motion.div variants={fadeItem} className="hero__socials">
             <a
-              href={PERSONAL_INFO.socials.github}
+              href={socials.github}
               target="_blank"
               rel="noopener noreferrer"
               className="hero__social-link"
@@ -109,7 +111,7 @@ export default function Hero({ onNavigate }) {
               /
             </span>
             <a
-              href={PERSONAL_INFO.socials.linkedin}
+              href={socials.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="hero__social-link"
@@ -133,20 +135,20 @@ export default function Hero({ onNavigate }) {
             <div className="hero__profile-card">
               <div className="hero__profile-image-wrap">
                 <img
-                  src={PERSONAL_INFO.profileImage}
-                  alt="Portrait placeholder for Pravesh Yadav"
+                  src={info.profileImage}
+                  alt={`Portrait of ${info.name}`}
                   className="hero__profile-image"
                 />
               </div>
 
               <div className="hero__profile-meta">
-                <p className="hero__profile-name">{PERSONAL_INFO.name}</p>
+                <p className="hero__profile-name">{info.name}</p>
                 <p className="hero__profile-degree">
                   B.Tech • Computer Science Engineering
                 </p>
                 <p className="hero__profile-location">
                   <MapPin size={14} strokeWidth={1.85} aria-hidden="true" />
-                  <span>{PERSONAL_INFO.location}</span>
+                  <span>{info.location}</span>
                 </p>
               </div>
             </div>

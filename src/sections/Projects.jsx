@@ -7,7 +7,9 @@ import '../styles/projects.css';
 /**
  * Featured Projects section rendering layered horizontal application showcases.
  */
-export default function Projects() {
+export default function Projects({ projects = PROJECTS_DATA }) {
+  const list = Array.isArray(projects) ? projects : PROJECTS_DATA;
+
   return (
     <section
       id="projects"
@@ -24,8 +26,8 @@ export default function Projects() {
         />
 
         <div className="projects__showcases">
-          {PROJECTS_DATA.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} />
+          {list.map((project, index) => (
+            <ProjectCard key={project.id || project.title || index} project={project} index={index} />
           ))}
         </div>
       </div>

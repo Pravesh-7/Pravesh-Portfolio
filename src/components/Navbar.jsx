@@ -8,7 +8,8 @@ import '../styles/navbar.css';
 /**
  * Sticky responsive navigation bar with active section tracking and mobile drawer.
  */
-export default function Navbar({ activeSection, onNavigate }) {
+export default function Navbar({ activeSection, onNavigate, personalInfo = PERSONAL_INFO }) {
+  const info = personalInfo || PERSONAL_INFO;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [hoveredLink, setHoveredLink] = useState(null);
@@ -50,12 +51,12 @@ export default function Navbar({ activeSection, onNavigate }) {
           href="#home"
           className="navbar__brand"
           onClick={(e) => handleLinkClick(e, 'home')}
-          aria-label={`${PERSONAL_INFO.name} - Go to top`}
+          aria-label={`${info.name} - Go to top`}
         >
           <span className="navbar__brand-mark" aria-hidden="true">
-            {PERSONAL_INFO.initials}
+            {info.initials}
           </span>
-          <span>{PERSONAL_INFO.name}</span>
+          <span>{info.name}</span>
         </a>
 
         <nav aria-label="Primary navigation">
@@ -102,8 +103,8 @@ export default function Navbar({ activeSection, onNavigate }) {
 
         <div className="navbar__actions">
           <Button
-            href={PERSONAL_INFO.resumeUrl}
-            download={PERSONAL_INFO.resumeFileName}
+            href={info.resumeUrl}
+            download={info.resumeFileName}
             variant="primary"
             size="sm"
             className="navbar__desktop-cta"
@@ -166,8 +167,8 @@ export default function Navbar({ activeSection, onNavigate }) {
             </nav>
 
             <Button
-              href={PERSONAL_INFO.resumeUrl}
-              download={PERSONAL_INFO.resumeFileName}
+              href={info.resumeUrl}
+              download={info.resumeFileName}
               variant="primary"
               className="mobile-menu__cta"
               onClick={() => setIsMobileMenuOpen(false)}

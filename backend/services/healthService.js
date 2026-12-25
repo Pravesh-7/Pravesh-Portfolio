@@ -1,3 +1,4 @@
+import { isCloudinaryConfigured } from '../config/cloudinary.js';
 import { env } from '../config/env.js';
 import { verifySupabaseConnection } from '../config/supabaseClient.js';
 
@@ -20,6 +21,10 @@ export async function getHealthStatus() {
       schemaReady: dbCheck.schemaReady,
       status: dbCheck.status,
       ...(dbCheck.message ? { message: dbCheck.message } : {}),
+    },
+    storage: {
+      provider: 'cloudinary',
+      configured: isCloudinaryConfigured(),
     },
   };
 }

@@ -7,7 +7,9 @@ import '../styles/skills.css';
 /**
  * Technical Skills section with compact categorized groups and restrained styling.
  */
-export default function Skills() {
+export default function Skills({ skills = SKILL_CATEGORIES }) {
+  const categories = Array.isArray(skills) ? skills : SKILL_CATEGORIES;
+
   return (
     <section id="skills" className="section" aria-labelledby="skills-heading">
       <div className="container">
@@ -20,8 +22,8 @@ export default function Skills() {
         />
 
         <div className="skills__groups">
-          {SKILL_CATEGORIES.map((category, index) => (
-            <SkillCard key={category.id} category={category} index={index} />
+          {categories.map((category, index) => (
+            <SkillCard key={category.id || category.title || index} category={category} index={index} />
           ))}
         </div>
       </div>

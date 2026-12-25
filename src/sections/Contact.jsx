@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
 import { CONTACT_DATA, PERSONAL_INFO } from '../data/portfolioData';
+import { submitContactMessage } from '../services/portfolioApi';
 import SectionHeading from '../components/SectionHeading';
 import Button from '../components/Button';
 import '../styles/contact.css';
@@ -56,15 +57,18 @@ function validateForm(values) {
 }
 
 /**
- * Dark atmospheric Contact section with social links, email placeholder, and validated mock form.
+ * Dark atmospheric Contact section with social links, email info, and Supabase-backed contact form.
  */
-export default function Contact() {
+export default function Contact({ contact = CONTACT_DATA, personalInfo = PERSONAL_INFO }) {
+  const contactInfo = contact || CONTACT_DATA;
+  const info = personalInfo || PERSONAL_INFO;
+  const socials = info.socials || PERSONAL_INFO.socials;
+
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [status, setStatus] = useState('idle');
   const [statusMessage, setStatusMessage] = useState('');
-  const [simulateErrorNext, setSimulateErrorNext] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -89,7 +93,7 @@ export default function Contact() {
     setErrors((prev) => ({ ...prev, [name]: fieldErrors[name] }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const validationErrors = validateForm(formData);
 
@@ -110,23 +114,28 @@ export default function Contact() {
     setStatus('loading');
     setStatusMessage('');
 
-    setTimeout(() => {
-      if (simulateErrorNext) {
-        setStatus('error');
-        setStatusMessage(
-          'Simulated submission error: Demo transport failed. Toggle off error simulation or try again.'
-        );
-        setSimulateErrorNext(false);
-        return;
-      }
+    try {
+      const response = await submitContactMessage({
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        subject: formData.subject.trim(),
+        message: formData.message.trim(),
+      });
 
       setStatus('success');
       setStatusMessage(
-        `Mock submission complete for "${formData.subject.trim()}". No message was transmitted or stored yet — backend delivery via Node.js, Express.js & Supabase PostgreSQL will be connected in the next integration step.`
+        response?.message ||
+          `Thank you! Your message "${formData.subject.trim()}" has been received.`
       );
       setFormData(INITIAL_FORM);
       setTouched({});
-    }, 850);
+    } catch (error) {
+      setStatus('error');
+      setStatusMessage(
+        error?.message ||
+          'Unable to send your message right now. Please try emailing directly or try again shortly.'
+      );
+    }
   };
 
   return (
@@ -143,8 +152,8 @@ export default function Contact() {
       <div className="container contact__inner">
         <SectionHeading
           id="contact-heading"
-          eyebrow={CONTACT_DATA.eyebrow}
-          title={CONTACT_DATA.heading}
+          eyebrow={contactInfo.eyebrow}
+          title={contactInfo.heading}
           icon={Mail}
         />
 
@@ -156,11 +165,11 @@ export default function Contact() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="contact__invitation">{CONTACT_DATA.invitation}</p>
+            <p className="contact__invitation">{contactInfo.invitation}</p>
 
             <div className="contact__channels">
               <a
-                href={PERSONAL_INFO.socials.github}
+                href={socials.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="contact__channel contact__channel--interactive"
@@ -183,7 +192,7 @@ export default function Contact() {
               </a>
 
               <a
-                href={PERSONAL_INFO.socials.linkedin}
+                href={socials.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="contact__channel contact__channel--interactive"
@@ -212,14 +221,14 @@ export default function Contact() {
                 <div className="contact__channel-meta">
                   <span className="contact__channel-label">
                     <span>Email</span>
-                    {PERSONAL_INFO.emailIsPlaceholder && (
+                    {info.emailIsPlaceholder && (
                       <span className="contact__placeholder-tag">
                         Placeholder
                       </span>
                     )}
                   </span>
                   <p className="contact__channel-value">
-                    {PERSONAL_INFO.emailPlaceholder}
+                    {info.emailPlaceholder}
                   </p>
                 </div>
               </div>
@@ -232,7 +241,7 @@ export default function Contact() {
                 className="contact__future-icon"
                 aria-hidden="true"
               />
-              <p>{CONTACT_DATA.futureIntegrationNote}</p>
+              <p>{contactInfo.futureIntegrationNote}</p>
             </div>
           </motion.div>
 
@@ -253,7 +262,7 @@ export default function Contact() {
                 Send a Message
               </h3>
               <span className="contact-form__mode-pill">
-                Frontend Mock Mode
+                Direct Inbox
               </span>
             </div>
 
@@ -434,7 +443,7 @@ export default function Contact() {
                       className="animate-spin"
                       aria-hidden="true"
                     />
-                    <span>Simulating Send...</span>
+                    <span>Sending Message...</span>
                   </>
                 ) : (
                   <>
@@ -443,17 +452,6 @@ export default function Contact() {
                   </>
                 )}
               </Button>
-
-              <button
-                type="button"
-                className="contact-form__simulate-error"
-                onClick={() => setSimulateErrorNext((prev) => !prev)}
-                aria-pressed={simulateErrorNext}
-              >
-                {simulateErrorNext
-                  ? 'Next valid submit will simulate an error (Click to cancel)'
-                  : 'Test error state on next submit'}
-              </button>
             </div>
           </motion.form>
         </div>

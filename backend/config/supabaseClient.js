@@ -3,6 +3,7 @@ import { env } from './env.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 let supabaseInstance = null;
+let supabaseAuthInstance = null;
 
 /**
  * Checks whether both Supabase URL and service-role key are configured with valid values.
@@ -46,6 +47,33 @@ export function getSupabaseClient() {
 }
 
 /**
+ * Returns an isolated Supabase client for Auth sign-in / JWT checks using the publishable key when available.
+ */
+export function getSupabaseAuthClient() {
+  if (!isSupabaseConfigured()) {
+    throw new AppError(
+      'Supabase database connection is not configured.',
+      503,
+      'DATABASE_NOT_CONFIGURED'
+    );
+  }
+
+  const key = env.supabaseAnonKey || env.supabaseServiceRoleKey;
+
+  if (!supabaseAuthInstance) {
+    supabaseAuthInstance = createClient(env.supabaseUrl, key, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+  }
+
+  return supabaseAuthInstance;
+}
+
+/**
  * Returns the initialized Supabase client or throws a 503 AppError when unconfigured.
  */
 export function requireSupabaseClient() {
@@ -61,7 +89,7 @@ export function requireSupabaseClient() {
 }
 
 /**
- * Verifies live Supabase connectivity and checks whether Stage 2 tables are present.
+ * Verifies live Supabase connectivity and checks whether schema tables are present.
  */
 export async function verifySupabaseConnection() {
   if (!isSupabaseConfigured()) {
@@ -89,8 +117,6 @@ export async function verifySupabaseConnection() {
       };
     }
 
-    // PostgREST / PostgreSQL missing relation codes mean Supabase responded,
-    // but 001_initial_schema.sql has not been executed yet.
     if (error.code === '42P01' || error.code === 'PGRST205') {
       return {
         configured: true,

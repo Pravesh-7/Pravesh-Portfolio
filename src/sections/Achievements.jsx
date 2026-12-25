@@ -7,7 +7,9 @@ import '../styles/achievements.css';
 /**
  * Achievements section highlighting verified competition recognition.
  */
-export default function Achievements() {
+export default function Achievements({ achievements = ACHIEVEMENTS_DATA }) {
+  const list = Array.isArray(achievements) ? achievements : ACHIEVEMENTS_DATA;
+
   return (
     <section
       id="achievements"
@@ -24,12 +26,12 @@ export default function Achievements() {
         />
 
         <ol className="achievements__list">
-          {ACHIEVEMENTS_DATA.map((item, index) => {
+          {list.map((item, index) => {
             const numberLabel = String(index + 1).padStart(2, '0');
 
             return (
               <motion.li
-                key={item.id}
+                key={item.id || item.title || index}
                 className="achievement-row"
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}

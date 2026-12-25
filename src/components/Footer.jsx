@@ -16,7 +16,10 @@ const FOOTER_QUICK_LINKS = [
 /**
  * Editorial dark footer with identity statement, quick links, social links, and back-to-top control.
  */
-export default function Footer({ onNavigate }) {
+export default function Footer({ onNavigate, onOpenAdmin, personalInfo = PERSONAL_INFO }) {
+  const info = personalInfo || PERSONAL_INFO;
+  const socials = info.socials || PERSONAL_INFO.socials;
+
   const handleBackToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -35,10 +38,10 @@ export default function Footer({ onNavigate }) {
       <div className="container">
         <div className="footer__top">
           <div className="footer__identity">
-            <p className="footer__brand">{PERSONAL_INFO.name}</p>
-            <p className="footer__tagline">{PERSONAL_INFO.footerTagline}</p>
+            <p className="footer__brand">{info.name}</p>
+            <p className="footer__tagline">{info.footerTagline}</p>
             <p className="footer__description">
-              {PERSONAL_INFO.footerDescription}
+              {info.footerDescription}
             </p>
           </div>
 
@@ -64,7 +67,7 @@ export default function Footer({ onNavigate }) {
               <p className="footer__column-label">Connect</p>
               <div className="footer__socials">
                 <a
-                  href={PERSONAL_INFO.socials.github}
+                  href={socials.github}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer__social"
@@ -74,7 +77,7 @@ export default function Footer({ onNavigate }) {
                   <span>GitHub</span>
                 </a>
                 <a
-                  href={PERSONAL_INFO.socials.linkedin}
+                  href={socials.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer__social"
@@ -99,13 +102,25 @@ export default function Footer({ onNavigate }) {
 
         <div className="footer__bottom">
           <p className="footer__copyright">
-            &copy; {CURRENT_YEAR} {PERSONAL_INFO.name}. All rights reserved.
+            &copy; {CURRENT_YEAR} {info.name}. All rights reserved.
           </p>
 
           <div className="footer__bottom-right">
             <p className="footer__credit">
-              Designed and developed by {PERSONAL_INFO.name}.
+              Designed and developed by {info.name}.
             </p>
+            <a
+              href="/admin"
+              className="footer__nav-link"
+              onClick={(event) => {
+                if (onOpenAdmin) {
+                  event.preventDefault();
+                  onOpenAdmin();
+                }
+              }}
+            >
+              Admin
+            </a>
             <button
               type="button"
               className="footer__back-to-top"
