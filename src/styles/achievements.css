@@ -1,0 +1,128 @@
+#achievements.section--charcoal {
+  background-color: var(--navy-deep);
+  color: var(--text-on-dark);
+  border-top-color: rgba(165, 200, 214, 0.16);
+}
+
+#achievements .section-heading__eyebrow {
+  color: var(--sky-cool);
+}
+
+#achievements .section-heading__title {
+  color: var(--text-on-dark);
+}
+
+#achievements .section-heading__subtitle {
+  color: rgba(240, 244, 248, 0.78);
+}
+
+.achievements__list {
+  list-style: none;
+  border-top: 1px solid rgba(165, 200, 214, 0.22);
+}
+
+.achievement-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem 2.25rem;
+  padding: 2rem 0.75rem;
+  border-bottom: 1px solid rgba(165, 200, 214, 0.18);
+  transition: background-color 220ms ease;
+}
+
+.achievement-row:hover {
+  background-color: rgba(63, 78, 79, 0.38);
+}
+
+.achievement-row__index-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.achievement-row__number {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--sky-cool);
+}
+
+.achievement-row__icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(63, 78, 79, 0.55);
+  border: 1px solid rgba(165, 200, 214, 0.32);
+  color: var(--sky-cool);
+}
+
+.achievement-row__body {
+  min-width: 0;
+}
+
+.achievement-row__context {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--sky-cool);
+}
+
+.achievement-row__title {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.28rem, 2.1vw, 1.58rem);
+  font-weight: 700;
+  color: var(--text-on-dark);
+  line-height: 1.25;
+}
+
+.achievement-row__result {
+  margin-top: 0.42rem;
+  font-size: 0.96rem;
+  color: rgba(240, 244, 248, 0.84);
+  line-height: 1.65;
+}
+
+.achievement-row__metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--slate-deep);
+  border: 1px solid rgba(165, 200, 214, 0.3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.achievement-row__metric-value {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-on-dark);
+}
+
+.achievement-row__metric-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--sky-cool);
+  margin-top: 0.14rem;
+}
+
+@media (max-width: 780px) {
+  .achievement-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-inline: 0.35rem;
+  }
+
+  .achievement-row__metric {
+    align-items: flex-start;
+    text-align: left;
+    justify-self: start;
+  }
+}

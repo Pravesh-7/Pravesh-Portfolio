@@ -1,0 +1,54 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 873 >>
+stream
+BT
+/F1 18 Tf
+50 750 Td
+(PRAVESH YADAV - RESUME PLACEHOLDER) Tj
+/F1 11 Tf
+0 -24 Td
+(Aspiring Software Developer | Full-Stack Developer | C++ Programmer) Tj
+0 -20 Td
+(-------------------------------------------------------------------) Tj
+0 -20 Td
+(EDUCATION: B.Tech in Computer Science Engineering, JECRC University \(CGPA: 8.69\)) Tj
+0 -20 Td
+(ACHIEVEMENTS: Smart India Hackathon 2025 - 10th position among 350+ teams) Tj
+0 -20 Td
+(SKILLS: C++, JavaScript, HTML5, CSS3, React.js, Node.js, Express.js, Supabase, PostgreSQL, MongoDB, Git, GitHub, REST APIs, JWT) Tj
+0 -20 Td
+(PROJECTS: AI-Powered Interview Preparation Platform | Network Access Logger & Policy Simulator | Simon Game) Tj
+0 -20 Td
+(LINKS: github.com/Pravesh-7 | linkedin.com/in/praveshyadav7) Tj
+0 -20 Td
+(NOTE: Replace public/resume.pdf with your final formatted PDF resume before deployment.) Tj
+0 -20 Td
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001165 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1235
+%%EOF

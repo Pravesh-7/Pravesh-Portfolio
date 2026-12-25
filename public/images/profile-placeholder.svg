@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" fill="none">
+  <rect width="400" height="420" fill="#F0F4F8"/>
+  <rect x="20" y="20" width="360" height="380" rx="8" fill="#D9E4E0" stroke="#A5C8D6" stroke-width="1"/>
+  <circle cx="200" cy="158" r="76" fill="#F0F4F8" stroke="#A5C8D6" stroke-width="1.2"/>
+  <circle cx="200" cy="138" r="32" fill="#1B2631"/>
+  <path d="M140 242C140 209 167 190 200 190C233 190 260 209 260 242" fill="#3F4E4F"/>
+  <rect x="76" y="286" width="248" height="48" rx="6" fill="#FFFFFF" stroke="#A5C8D6"/>
+  <circle cx="96" cy="310" r="4" fill="#3F4E4F"/>
+  <text x="112" y="314" fill="#1B2631" font-family="monospace" font-size="12">pravesh.dev — profile</text>
+  <text x="200" y="368" text-anchor="middle" fill="#3F4E4F" font-family="monospace" font-size="10.5" letter-spacing="1">PORTRAIT PLACEHOLDER</text>
+</svg>

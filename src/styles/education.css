@@ -1,0 +1,139 @@
+.education__timeline {
+  position: relative;
+  max-width: 880px;
+  padding-left: 2.25rem;
+}
+
+.education__line {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.44rem;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--navy-deep) 0%,
+    var(--slate-deep) 55%,
+    var(--sky-cool) 100%
+  );
+  border-radius: 1px;
+}
+
+.education__entry {
+  position: relative;
+}
+
+.education__dot {
+  position: absolute;
+  left: -2.25rem;
+  top: 1.65rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--bg-page);
+  border: 3px solid var(--navy-deep);
+}
+
+.education__card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: clamp(1.35rem, 3vw, 1.9rem);
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.education__card:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-medium);
+}
+
+.education__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.education__status {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--slate-deep);
+  margin-bottom: 0.35rem;
+}
+
+.education__institution {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  color: var(--navy-deep);
+  line-height: 1.25;
+}
+
+.education__degree {
+  margin-top: 0.3rem;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text-body);
+}
+
+.education__cgpa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--navy-deep);
+}
+
+.education__cgpa-icon {
+  color: var(--slate-deep);
+}
+
+.education__highlights {
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border-subtle);
+  list-style: none;
+  display: grid;
+  gap: 0.58rem;
+}
+
+.education__highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.93rem;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+.education__highlight-marker {
+  width: 6px;
+  height: 1px;
+  background-color: var(--slate-deep);
+  margin-top: 0.78rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .education__timeline {
+    padding-left: 1.65rem;
+  }
+
+  .education__line {
+    left: 0.35rem;
+  }
+
+  .education__dot {
+    left: -1.65rem;
+    width: 12px;
+    height: 12px;
+  }
+}
