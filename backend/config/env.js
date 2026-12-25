@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -15,6 +16,14 @@ const allowedOrigins = rawOrigins
 
 const parsedPort = Number.parseInt(process.env.PORT || '5000', 10);
 
+const configuredServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+const fallbackEphemeralSecret = crypto.randomBytes(32).toString('hex');
+const captchaSecret =
+  (process.env.CAPTCHA_SECRET || '').trim() ||
+  (configuredServiceKey
+    ? crypto.createHmac('sha256', configuredServiceKey).update('portfolio-captcha-key').digest('hex')
+    : fallbackEphemeralSecret);
+
 export const env = {
   port: Number.isNaN(parsedPort) || parsedPort <= 0 ? 5000 : parsedPort,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -22,8 +31,9 @@ export const env = {
   allowedOrigins,
   supabaseUrl: (process.env.SUPABASE_URL || '').trim(),
   supabaseAnonKey: (process.env.SUPABASE_ANON_KEY || '').trim(),
-  supabaseServiceRoleKey: (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+  supabaseServiceRoleKey: configuredServiceKey,
   cloudinaryCloudName: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
   cloudinaryApiKey: (process.env.CLOUDINARY_API_KEY || '').trim(),
   cloudinaryApiSecret: (process.env.CLOUDINARY_API_SECRET || '').trim(),
+  captchaSecret,
 };

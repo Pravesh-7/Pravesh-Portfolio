@@ -142,13 +142,27 @@ export default function App() {
     setIsAdminRoute(path.startsWith('/admin'));
   }, []);
 
-  const navigateToSection = useCallback((sectionId) => {
-    setActiveSection(sectionId);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
+  const navigateToSection = useCallback(
+    (sectionId) => {
+      setActiveSection(sectionId);
+      if (isAdminRoute) {
+        if (typeof window !== 'undefined') {
+          window.history.pushState({}, '', `/#${sectionId}`);
+        }
+        setIsAdminRoute(false);
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+        return;
+      }
+      const element = document.getElementById(sectionId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [isAdminRoute]
+  );
 
   useEffect(() => {
     if (isAdminRoute) return undefined;
@@ -196,30 +210,6 @@ export default function App() {
     setAdminUser(null);
   }, []);
 
-  if (isAdminRoute) {
-    if (!adminToken) {
-      return (
-        <AdminLogin
-          onLoginSuccess={(session) => {
-            setAdminToken(session.accessToken);
-            setAdminUser(session.admin);
-          }}
-          onBackToSite={() => navigateRoute('/')}
-        />
-      );
-    }
-
-    return (
-      <AdminPortal
-        token={adminToken}
-        admin={adminUser}
-        onLogout={handleAdminLogout}
-        onBackToSite={() => navigateRoute('/')}
-        onContentUpdated={loadPortfolio}
-      />
-    );
-  }
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="site-backdrop" aria-hidden="true">
@@ -238,19 +228,44 @@ export default function App() {
       </a>
 
       <Navbar
-        activeSection={activeSection}
+        activeSection={isAdminRoute ? '' : activeSection}
         onNavigate={navigateToSection}
         personalInfo={portfolio.personalInfo}
+        isAdminMode={isAdminRoute}
+        isAdminAuthenticated={Boolean(adminToken)}
+        onToggleAdmin={() => navigateRoute(isAdminRoute ? '/' : '/admin')}
       />
 
       <main id="main-content" className="site-main">
-        <Hero onNavigate={navigateToSection} personalInfo={portfolio.personalInfo} />
-        <About about={portfolio.about} />
-        <Skills skills={portfolio.skills} />
-        <Projects projects={portfolio.projects} />
-        <Education education={portfolio.education} />
-        <Achievements achievements={portfolio.achievements} />
-        <Contact contact={portfolio.contact} personalInfo={portfolio.personalInfo} />
+        {isAdminRoute ? (
+          !adminToken ? (
+            <AdminLogin
+              onLoginSuccess={(session) => {
+                setAdminToken(session.accessToken);
+                setAdminUser(session.admin);
+              }}
+              onBackToSite={() => navigateRoute('/')}
+            />
+          ) : (
+            <AdminPortal
+              token={adminToken}
+              admin={adminUser}
+              onLogout={handleAdminLogout}
+              onBackToSite={() => navigateRoute('/')}
+              onContentUpdated={loadPortfolio}
+            />
+          )
+        ) : (
+          <>
+            <Hero onNavigate={navigateToSection} personalInfo={portfolio.personalInfo} />
+            <About about={portfolio.about} />
+            <Skills skills={portfolio.skills} />
+            <Projects projects={portfolio.projects} />
+            <Education education={portfolio.education} />
+            <Achievements achievements={portfolio.achievements} />
+            <Contact contact={portfolio.contact} personalInfo={portfolio.personalInfo} />
+          </>
+        )}
       </main>
 
       <Footer

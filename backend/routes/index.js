@@ -7,10 +7,15 @@ import portfolioRoutes from './portfolioRoutes.js';
 
 const router = Router();
 
+const noStore = (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  next();
+};
+
 router.use('/health', healthRoutes);
-router.use('/auth', authRoutes);
+router.use('/auth', noStore, authRoutes);
 router.use('/contact', contactRoutes);
-router.use('/admin', adminRoutes);
+router.use('/admin', noStore, adminRoutes);
 router.use('/', portfolioRoutes);
 
 export default router;

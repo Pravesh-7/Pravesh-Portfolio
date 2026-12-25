@@ -290,53 +290,57 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
   };
 
   return (
-    <div className="admin-shell">
-      <header className="admin-header">
-        <div className="admin-header__inner">
-          <div className="admin-header__brand">
-            <span className="admin-header__mark">PY</span>
-            <div>
-              <h1 className="admin-header__title">Portfolio Admin Studio</h1>
-              <p className="admin-header__sub">Signed in as {admin?.email || 'Administrator'}</p>
+    <section className="admin-shell" aria-label="Portfolio Admin Studio">
+      <div className="container">
+        <header className="admin-header">
+          <div className="admin-header__inner">
+            <div className="admin-header__brand">
+              <span className="admin-header__mark">PY</span>
+              <div>
+                <h1 className="admin-header__title">Portfolio Admin Studio</h1>
+                <p className="admin-header__sub">
+                  Verified session: {admin?.email || 'Administrator'}
+                </p>
+              </div>
+            </div>
+
+            <div className="admin-header__actions">
+              <button
+                type="button"
+                className="admin-btn admin-btn--secondary admin-btn--sm"
+                onClick={loadWorkspace}
+                disabled={loading}
+              >
+                <RefreshCw size={14} />
+                <span>Refresh</span>
+              </button>
+
+              <a
+                href="/"
+                className="admin-btn admin-btn--secondary admin-btn--sm"
+                onClick={(event) => {
+                  if (onBackToSite) {
+                    event.preventDefault();
+                    onBackToSite();
+                  }
+                }}
+              >
+                <ExternalLink size={14} />
+                <span>Preview Portfolio</span>
+              </a>
+
+              <button
+                type="button"
+                className="admin-btn admin-btn--danger admin-btn--sm"
+                onClick={onLogout}
+              >
+                <LogOut size={14} />
+                <span>Sign Out</span>
+              </button>
             </div>
           </div>
-
-          <div className="admin-header__actions">
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary admin-btn--sm"
-              onClick={loadWorkspace}
-              disabled={loading}
-            >
-              <RefreshCw size={14} />
-              <span>Refresh</span>
-            </button>
-
-            <a
-              href="/"
-              className="admin-btn admin-btn--secondary admin-btn--sm"
-              onClick={(event) => {
-                if (onBackToSite) {
-                  event.preventDefault();
-                  onBackToSite();
-                }
-              }}
-            >
-              <ExternalLink size={14} />
-              <span>View Portfolio</span>
-            </a>
-
-            <button
-              type="button"
-              className="admin-btn admin-btn--danger admin-btn--sm"
-              onClick={onLogout}
-            >
-              <LogOut size={14} />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       <div className="admin-workspace">
         <aside className="admin-sidebar" aria-label="Admin sections">
@@ -1542,6 +1546,6 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
           )}
         </main>
       </div>
-    </div>
+    </section>
   );
 }

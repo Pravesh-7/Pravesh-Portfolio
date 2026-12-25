@@ -1,16 +1,31 @@
 import { getSupabaseAuthClient, requireSupabaseClient } from '../config/supabaseClient.js';
 import { AppError } from '../middleware/errorHandler.js';
+import {
+  assertNotLockedOut,
+  clearFailedLoginAttempts,
+  recordFailedLoginAttempt,
+  verifyCaptchaChallenge,
+} from './securityService.js';
 
-export const loginAdmin = async ({ email, password }) => {
+export const loginAdmin = async ({ email, password, captchaToken, captchaAnswer, website, ip }) => {
+  if (website && String(website).trim().length > 0) {
+    throw new AppError('Automated request rejected.', 400, 'BOT_DETECTED');
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  assertNotLockedOut({ ip, email: normalizedEmail });
+  verifyCaptchaChallenge({ captchaToken, captchaAnswer, ip });
+
   const authClient = getSupabaseAuthClient();
   const serviceClient = requireSupabaseClient();
 
   const { data, error } = await authClient.auth.signInWithPassword({
-    email: email.trim().toLowerCase(),
+    email: normalizedEmail,
     password,
   });
 
   if (error || !data?.session || !data?.user) {
+    recordFailedLoginAttempt({ ip, email: normalizedEmail });
     throw new AppError(
       error?.message || 'Invalid email or password.',
       401,
@@ -34,12 +49,15 @@ export const loginAdmin = async ({ email, password }) => {
   }
 
   if (!adminRecord) {
+    recordFailedLoginAttempt({ ip, email: normalizedEmail });
     throw new AppError(
       'Access denied. This account is not registered as an administrator.',
       403,
       'FORBIDDEN_ADMIN'
     );
   }
+
+  clearFailedLoginAttempts({ ip, email: normalizedEmail });
 
   return {
     accessToken: data.session.access_token,

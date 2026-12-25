@@ -1,18 +1,76 @@
 .admin-shell {
-  min-height: 100vh;
-  background: radial-gradient(circle at 12% 10%, rgba(165, 200, 214, 0.14), transparent 36%),
-    radial-gradient(circle at 88% 85%, rgba(63, 78, 79, 0.28), transparent 42%),
-    var(--bg-primary, #1B2631);
+  min-height: calc(100vh - 80px);
+  padding-top: 6rem;
+  padding-bottom: 4rem;
+  position: relative;
+  z-index: 2;
   color: var(--text-primary, #F0F4F8);
   font-family: var(--font-sans, 'Inter', sans-serif);
 }
 
+.navbar__admin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(165, 200, 214, 0.14);
+  border: 1px solid rgba(165, 200, 214, 0.32);
+  color: #A5C8D6;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.navbar__admin-pill:hover {
+  background: rgba(165, 200, 214, 0.24);
+  color: #F0F4F8;
+}
+
 /* Login Page */
 .admin-login-page {
-  min-height: 100vh;
+  min-height: calc(100vh - 14rem);
   display: grid;
   place-items: center;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem;
+}
+
+.admin-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.admin-captcha-box {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.6rem;
+}
+
+.admin-captcha-image {
+  height: 60px;
+  width: 210px;
+  border-radius: 8px;
+  border: 1px solid rgba(165, 200, 214, 0.28);
+  background: #141d26;
+  object-fit: cover;
+  user-select: none;
+}
+
+.admin-security-note {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(165, 200, 214, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #9cb0b8;
 }
 
 .admin-login-card {
@@ -193,20 +251,18 @@
   text-decoration: underline;
 }
 
-/* Dashboard Header */
+/* Dashboard Header (integrated inside portfolio <main>) */
 .admin-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(27, 38, 49, 0.92);
+  max-width: 1320px;
+  margin: 0 auto 1.25rem;
+  padding: 1rem 1.5rem;
+  background: rgba(34, 48, 63, 0.85);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(165, 200, 214, 0.18);
+  border: 1px solid rgba(165, 200, 214, 0.2);
+  border-radius: 12px;
 }
 
 .admin-header__inner {
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0.95rem 1.5rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -11,19 +11,37 @@ const resolveApiBaseUrl = () => {
 export const API_BASE_URL = resolveApiBaseUrl();
 
 const ADMIN_TOKEN_KEY = 'portfolio_admin_token';
+const ADMIN_EXP_KEY = 'portfolio_admin_expires_at';
 
 export const getStoredAdminToken = () => {
   if (typeof window === 'undefined') return '';
-  return window.localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  const token = window.sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  const expiresAtRaw = window.sessionStorage.getItem(ADMIN_EXP_KEY);
+
+  if (!token) return '';
+  if (expiresAtRaw) {
+    const expiresAtMs = Number(expiresAtRaw) * 1000;
+    if (Number.isFinite(expiresAtMs) && Date.now() >= expiresAtMs) {
+      window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      window.sessionStorage.removeItem(ADMIN_EXP_KEY);
+      return '';
+    }
+  }
+  return token;
 };
 
-export const setStoredAdminToken = (token) => {
+export const setStoredAdminToken = (token, expiresAt) => {
   if (typeof window === 'undefined') return;
   if (token) {
-    window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    window.sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+    if (expiresAt) {
+      window.sessionStorage.setItem(ADMIN_EXP_KEY, String(expiresAt));
+    }
   } else {
-    window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+    window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    window.sessionStorage.removeItem(ADMIN_EXP_KEY);
   }
+  window.localStorage.removeItem(ADMIN_TOKEN_KEY);
 };
 
 const requestJson = async (path, options = {}) => {
@@ -68,10 +86,21 @@ export const submitContactMessage = async ({ name, email, subject, message }) =>
   return payload;
 };
 
-export const loginAdminAccount = async ({ email, password }) => {
+export const fetchAuthCaptcha = async () => {
+  const payload = await requestJson('/auth/captcha', { method: 'GET' });
+  return payload.data;
+};
+
+export const loginAdminAccount = async ({
+  email,
+  password,
+  captchaToken,
+  captchaAnswer,
+  website = '',
+}) => {
   const payload = await requestJson('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, captchaToken, captchaAnswer, website }),
   });
   return payload.data;
 };
