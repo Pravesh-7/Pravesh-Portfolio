@@ -3,6 +3,7 @@ import { ArrowRight, Download, MapPin } from 'lucide-react';
 import { EmailIcon, GithubIcon, LinkedinIcon } from '../assets/icons/TechIcons';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { optimizeImageUrl } from '../utils/imageUrl';
+import { handleResumeDownload, normalizePdfFileName } from '../utils/resumeDownload';
 import Button from '../components/Button';
 import '../styles/hero.css';
 
@@ -89,7 +90,14 @@ export default function Hero({ onNavigate, personalInfo = PERSONAL_INFO }) {
 
             <Button
               href={info.resumeUrl}
-              download={info.resumeFileName}
+              download={normalizePdfFileName(info.resumeFileName)}
+              onClick={(event) =>
+                handleResumeDownload({
+                  event,
+                  url: info.resumeUrl,
+                  fileName: info.resumeFileName,
+                })
+              }
               variant="secondary"
               ariaLabel="Download Resume PDF"
             >

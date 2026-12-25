@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getPortfolio, getProjects } from '../controllers/portfolioController.js';
+import { downloadResume, getPortfolio, getProjects } from '../controllers/portfolioController.js';
 import { asyncHandler } from '../middleware/validateRequest.js';
 
 const router = Router();
@@ -10,6 +10,7 @@ const publicCacheHeaders = (_req, res, next) => {
 };
 
 router.get('/portfolio', publicCacheHeaders, asyncHandler(getPortfolio));
+router.get('/portfolio/resume', asyncHandler(downloadResume));
 router.get('/projects', publicCacheHeaders, asyncHandler(getProjects));
 
 export default router;

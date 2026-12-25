@@ -47,12 +47,13 @@ export function uploadBufferToCloudinary(buffer, options = {}) {
   const client = requireCloudinary();
 
   return new Promise((resolve, reject) => {
+    const hasExplicitPublicId = Boolean(options.publicId);
     const uploadOptions = {
       folder: options.folder || 'portfolio/assets',
       resource_type: options.resourceType || 'auto',
-      use_filename: true,
-      unique_filename: true,
-      ...(options.publicId ? { public_id: options.publicId } : {}),
+      use_filename: !hasExplicitPublicId,
+      unique_filename: !hasExplicitPublicId,
+      ...(hasExplicitPublicId ? { public_id: options.publicId } : {}),
       ...(options.transformation ? { transformation: options.transformation } : {}),
     };
 

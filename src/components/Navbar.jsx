@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Menu, X, ChevronRight } from 'lucide-react';
 import { NAV_LINKS, PERSONAL_INFO } from '../data/portfolioData';
+import { handleResumeDownload, normalizePdfFileName } from '../utils/resumeDownload';
 import Button from './Button';
 import '../styles/navbar.css';
 
@@ -104,7 +105,14 @@ export default function Navbar({ activeSection, onNavigate, personalInfo = PERSO
         <div className="navbar__actions">
           <Button
             href={info.resumeUrl}
-            download={info.resumeFileName}
+            download={normalizePdfFileName(info.resumeFileName)}
+            onClick={(event) =>
+              handleResumeDownload({
+                event,
+                url: info.resumeUrl,
+                fileName: info.resumeFileName,
+              })
+            }
             variant="primary"
             size="sm"
             className="navbar__desktop-cta"
@@ -168,10 +176,17 @@ export default function Navbar({ activeSection, onNavigate, personalInfo = PERSO
 
             <Button
               href={info.resumeUrl}
-              download={info.resumeFileName}
+              download={normalizePdfFileName(info.resumeFileName)}
               variant="primary"
               className="mobile-menu__cta"
-              onClick={() => setIsMobileMenuOpen(false)}
+              onClick={(event) => {
+                setIsMobileMenuOpen(false);
+                handleResumeDownload({
+                  event,
+                  url: info.resumeUrl,
+                  fileName: info.resumeFileName,
+                });
+              }}
               ariaLabel="Download Resume PDF"
             >
               <Download size={16} aria-hidden="true" />

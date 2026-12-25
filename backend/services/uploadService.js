@@ -19,8 +19,12 @@ export const uploadAsset = async ({ file, kind = 'general' }) => {
   const folder = FOLDER_BY_KIND[kind] || FOLDER_BY_KIND.general;
   const maxWidth = kind === 'profile' ? 900 : 1600;
 
+  const cleanOriginalName = isPdf
+    ? `${(file.originalname || 'Pravesh_Yadav_Resume').replace(/(\.pdf)+$/i, '')}.pdf`
+    : file.originalname;
+
   const baseName = (file.originalname || 'asset')
-    .replace(/\.[^/.]+$/, '')
+    .replace(/(\.[^/.]+)+$/, '')
     .replace(/[^a-zA-Z0-9_-]+/g, '-')
     .slice(0, 48);
 
@@ -54,6 +58,6 @@ export const uploadAsset = async ({ file, kind = 'general' }) => {
     resourceType: result.resource_type,
     format: result.format || (isPdf ? 'pdf' : undefined),
     bytes: result.bytes,
-    originalName: file.originalname,
+    originalName: cleanOriginalName,
   };
 };

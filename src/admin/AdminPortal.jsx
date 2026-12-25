@@ -28,6 +28,7 @@ import {
   updateAdminProject,
   uploadAdminMedia,
 } from '../services/portfolioApi';
+import { handleResumeDownload, normalizePdfFileName } from '../utils/resumeDownload';
 import './admin.css';
 
 const TABS = [
@@ -156,14 +157,32 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
     }
   };
 
-  const handleUpload = async (file, kind, onUrlReady) => {
+  const handleUpload = async (file, kind, buildUpdatedSiteContent) => {
     if (!file) return;
     setUploadingField(kind);
     setFeedback({ type: '', message: '' });
     try {
       const uploaded = await uploadAdminMedia(token, file, kind);
-      onUrlReady(uploaded.url, uploaded.originalName);
-      showNotice('success', `Uploaded "${uploaded.originalName}" to Cloudinary.`);
+      const nextSiteContent = buildUpdatedSiteContent(uploaded.url, uploaded.originalName);
+
+      if (nextSiteContent) {
+        const updated = await saveAdminSiteContent(token, nextSiteContent);
+        setSiteContent({
+          personalInfo: updated.personalInfo,
+          about: updated.about,
+          skills: updated.skills || [],
+          education: updated.education || [],
+          achievements: updated.achievements || [],
+          contact: updated.contact,
+        });
+        onContentUpdated?.();
+        showNotice(
+          'success',
+          `Uploaded "${uploaded.originalName}" to Cloudinary and saved to your live portfolio.`
+        );
+      } else {
+        showNotice('success', `Uploaded "${uploaded.originalName}" to Cloudinary.`);
+      }
     } catch (err) {
       showNotice('error', err?.message || 'File upload failed.');
     } finally {
@@ -551,9 +570,17 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
                               hidden
                               disabled={uploadingField === 'profile'}
                               onChange={(e) =>
-                                handleUpload(e.target.files?.[0], 'profile', (url) =>
-                                  updatePersonalField('profileImage', url)
-                                )
+                                handleUpload(e.target.files?.[0], 'profile', (url) => {
+                                  const next = {
+                                    ...siteContent,
+                                    personalInfo: {
+                                      ...siteContent.personalInfo,
+                                      profileImage: url,
+                                    },
+                                  };
+                                  setSiteContent(next);
+                                  return next;
+                                })
                               }
                             />
                           </label>
@@ -587,8 +614,19 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
                                 disabled={uploadingField === 'resume'}
                                 onChange={(e) =>
                                   handleUpload(e.target.files?.[0], 'resume', (url, name) => {
-                                    updatePersonalField('resumeUrl', url);
-                                    if (name) updatePersonalField('resumeFileName', name);
+                                    const safeName = normalizePdfFileName(
+                                      name || siteContent.personalInfo.resumeFileName
+                                    );
+                                    const next = {
+                                      ...siteContent,
+                                      personalInfo: {
+                                        ...siteContent.personalInfo,
+                                        resumeUrl: url,
+                                        resumeFileName: safeName,
+                                      },
+                                    };
+                                    setSiteContent(next);
+                                    return next;
                                   })
                                 }
                               />
@@ -599,6 +637,14 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="admin-btn admin-btn--secondary admin-btn--sm"
+                                onClick={(event) =>
+                                  handleResumeDownload({
+                                    event,
+                                    url: siteContent.personalInfo.resumeUrl,
+                                    fileName: siteContent.personalInfo.resumeFileName,
+                                    previewInline: true,
+                                  })
+                                }
                               >
                                 <ExternalLink size={14} />
                                 <span>Preview</span>
@@ -1098,9 +1144,10 @@ export default function AdminPortal({ token, admin, onLogout, onBackToSite, onCo
                             hidden
                             disabled={uploadingField === 'project'}
                             onChange={(e) =>
-                              handleUpload(e.target.files?.[0], 'project', (url) =>
-                                setProjectForm((prev) => ({ ...prev, image: url }))
-                              )
+                              handleUpload(e.target.files?.[0], 'project', (url) => {
+                                setProjectForm((prev) => ({ ...prev, image: url }));
+                                return null;
+                              })
                             }
                           />
                         </label>
