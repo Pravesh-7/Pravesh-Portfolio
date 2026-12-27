@@ -11,11 +11,27 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
+  API_BASE_URL,
   fetchAdditionChallenge,
   loginAdminAccount,
   setStoredAdminToken,
 } from '../services/portfolioApi';
 import './admin.css';
+
+const getChallengeLoadError = (err) => {
+  const isRemoteHost =
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1';
+
+  if (isRemoteHost && API_BASE_URL.includes('localhost')) {
+    return 'No production backend URL is configured for this deployed site yet. Deploy backend/ and set VITE_API_URL in Vercel, or use http://localhost:5173/admin while running locally.';
+  }
+
+  return err?.message
+    ? `Unable to load security verification (${err.message}). Ensure backend is running on ${API_BASE_URL}.`
+    : `Unable to load security verification from ${API_BASE_URL}. Ensure the backend server is running.`;
+};
 
 export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
   const [email, setEmail] = useState('pravesh.official77@gmail.com');
@@ -38,8 +54,8 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
       setChallengeToken(challenge.challengeToken);
       setChallengeQuestion(challenge.question);
       setAdditionAnswer('');
-    } catch {
-      setError('Unable to load security verification from backend. Please ensure backend is running.');
+    } catch (err) {
+      setError(getChallengeLoadError(err));
     } finally {
       setChallengeLoading(false);
     }
@@ -54,9 +70,9 @@ export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
           setChallengeQuestion(challenge.question);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
-          setError('Unable to load security verification from backend. Please verify backend API.');
+          setError(getChallengeLoadError(err));
         }
       });
 
