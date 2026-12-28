@@ -43,7 +43,12 @@ export const downloadResume = async (req, res) => {
     }
     buffer = Buffer.from(await upstream.arrayBuffer());
   } else {
-    buffer = await fs.readFile(LOCAL_FALLBACK_RESUME);
+    try {
+      buffer = await fs.readFile(LOCAL_FALLBACK_RESUME);
+    } catch {
+      res.redirect(302, '/resume.pdf');
+      return;
+    }
   }
 
   res.setHeader('Content-Type', 'application/pdf');

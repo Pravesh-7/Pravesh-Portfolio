@@ -22,11 +22,24 @@ const isLocalDevOrigin = (origin) =>
   !env.isProduction &&
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin || '');
 
-// CORS policy allowing configured frontend origin(s), local dev ports, and non-browser clients (e.g., Postman)
-app.use(
+const isSameProjectVercelOrigin = (origin, host) => {
+  if (!origin) return false;
+  if (host && (origin === `https://${host}` || origin === `http://${host}`)) {
+    return true;
+  }
+  return Boolean(process.env.VERCEL && /^https:\/\/pravesh-portfolio[a-z0-9-]*\.vercel\.app$/i.test(origin));
+};
+
+// CORS policy allowing configured frontend origin(s), same-site Vercel previews, local dev ports, and non-browser clients
+app.use((req, res, next) =>
   cors({
     origin(origin, callback) {
-      if (!origin || env.allowedOrigins.includes(origin) || isLocalDevOrigin(origin)) {
+      if (
+        !origin ||
+        env.allowedOrigins.includes(origin) ||
+        isLocalDevOrigin(origin) ||
+        isSameProjectVercelOrigin(origin, req.headers.host)
+      ) {
         return callback(null, true);
       }
       return callback(new Error('CORS origin not allowed'));
@@ -34,7 +47,7 @@ app.use(
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
-  })
+  })(req, res, next)
 );
 
 // Rate limiting on API routes

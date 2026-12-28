@@ -1,11 +1,11 @@
-const DEFAULT_LOCAL_API_URL = import.meta.env?.DEV ? '/api' : 'http://localhost:5000/api';
+const DEFAULT_API_URL = '/api';
 
 const resolveApiBaseUrl = () => {
   const configured = import.meta.env?.VITE_API_URL;
   if (configured && configured.trim()) {
     return configured.trim().replace(/\/+$/, '');
   }
-  return DEFAULT_LOCAL_API_URL;
+  return DEFAULT_API_URL;
 };
 
 export const API_BASE_URL = resolveApiBaseUrl();

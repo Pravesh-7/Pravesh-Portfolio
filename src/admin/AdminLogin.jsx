@@ -24,13 +24,17 @@ const getChallengeLoadError = (err) => {
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1';
 
-  if (isRemoteHost && API_BASE_URL.includes('localhost')) {
-    return 'No production backend URL is configured for this deployed site yet. Deploy backend/ and set VITE_API_URL in Vercel, or use http://localhost:5173/admin while running locally.';
+  if (isRemoteHost && err?.status === 404) {
+    return 'API route /api/auth/challenge was not found on this deployment. Redeploy after ensuring Vercel includes api/index.js.';
+  }
+
+  if (err?.status === 503) {
+    return `${err.message} Add your Supabase & Cloudinary environment variables in Vercel Project Settings.`;
   }
 
   return err?.message
-    ? `Unable to load security verification (${err.message}). Ensure backend is running on ${API_BASE_URL}.`
-    : `Unable to load security verification from ${API_BASE_URL}. Ensure the backend server is running.`;
+    ? `Unable to load security verification (${err.message}).`
+    : `Unable to load security verification from ${API_BASE_URL}.`;
 };
 
 export default function AdminLogin({ onLoginSuccess, onBackToSite }) {
